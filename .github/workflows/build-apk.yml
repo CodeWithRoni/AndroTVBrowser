@@ -1,8 +1,5 @@
 name: Build Android TV APK
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,6 +11,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Record source commit
+        run: |
+          printf 'APK source: `%s` (main)\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
