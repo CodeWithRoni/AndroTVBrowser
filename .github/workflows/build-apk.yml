@@ -4,15 +4,30 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Find latest successful validation on main
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/validate-main.yml/runs" \
+            -f branch=main -f event=push -f status=success -F per_page=1 \
+            --jq '.workflow_runs[0].head_sha // empty')
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::No successful main validation exists yet. Check the Validate Android TV commit workflow."
+            exit 1
+          fi
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         with:
-          ref: refs/heads/main
+          ref: ${{ steps.source.outputs.sha }}
           persist-credentials: false
       - name: Record source commit
         run: |
