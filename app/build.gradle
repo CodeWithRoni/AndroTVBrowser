@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'com.codewithroni.androtvbrowser'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.codewithroni.androtvbrowser'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
